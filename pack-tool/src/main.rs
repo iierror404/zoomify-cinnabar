@@ -266,19 +266,24 @@ fn write_icon_arabic(out: &str) -> Result<()> {
     Ok(())
 }
 
-/// Renders the zoomify mark: a violet rounded badge with a white magnifier —
-/// a ring lens plus a diagonal handle capsule.
+/// Renders the zoomify mark: a deep-navy rounded badge with a white magnifier —
+/// a ring lens holding a plus sign, plus a diagonal handle capsule.
 fn write_icon_zoom(out: &str) -> Result<()> {
     const SIDE: usize = 256;
     const SS: usize = 4;
     const N: usize = SIDE * SS;
     // Badge: nearly full-bleed rounded square.
     let (bx, by, bs, br) = (4.0f64, 4.0f64, 248.0f64, 52.0f64);
-    // Lens ring in 24-unit view-box space, mapped to pixels (scale 8, offset 32).
-    // Center (9.2, 9.2), outer r 6.4, inner r 4.9.
-    const LENS: (f64, f64, f64, f64) = (9.2, 9.2, 6.4, 4.9);
-    // Handle capsule from (13.6, 13.6) to (19.8, 19.8), radius 1.7.
-    const HANDLE: (f64, f64, f64, f64, f64) = (13.6, 13.6, 19.8, 19.8, 1.7);
+    // Glyph in 24-unit view-box space, mapped to pixels (scale 8, offset 32).
+    // Lens ring centered (9.0, 9.0): outer r 6.8, inner r 5.2.
+    const LENS: (f64, f64, f64, f64) = (9.0, 9.0, 6.8, 5.2);
+    // Plus inside the lens: two capsules through the center, half-length 3.4.
+    const PLUS: [(f64, f64, f64, f64, f64); 2] = [
+        (5.6, 9.0, 12.4, 9.0, 0.75),
+        (9.0, 5.6, 9.0, 12.4, 0.75),
+    ];
+    // Handle capsule from (12.9, 12.9) to (19.4, 19.4), radius 1.8.
+    const HANDLE: (f64, f64, f64, f64, f64) = (12.9, 12.9, 19.4, 19.4, 1.8);
     fn seg_dist(px: f64, py: f64, ax: f64, ay: f64, bx: f64, by: f64) -> f64 {
         let dx = bx - ax;
         let dy = by - ay;
@@ -292,8 +297,8 @@ fn write_icon_zoom(out: &str) -> Result<()> {
         let cy = ay + t * dy;
         (px - cx).hypot(py - cy)
     }
-    let violet = [0.42f64, 0.30, 0.85];
-    let white = [0.96f64, 0.97, 0.99];
+    let navy = [0.08f64, 0.11, 0.20];
+    let white = [0.95f64, 0.96, 0.99];
     let mut buf = vec![0u8; SIDE * SIDE * 4];
     let mut accum = vec![[0f64; 4]; SIDE * SIDE];
     for y in 0..N {
@@ -314,14 +319,19 @@ fn write_icon_zoom(out: &str) -> Result<()> {
             let outer = (ro - dist + 0.3).clamp(0.0, 1.0);
             let hole = (ri - dist + 0.3).clamp(0.0, 1.0);
             let mut glyph = (outer - hole).max(0.0);
+            for &(ax, ay, bx2, by2, r) in &PLUS {
+                glyph = glyph.max(
+                    (r - seg_dist(vx, vy, ax, ay, bx2, by2) + 0.3).clamp(0.0, 1.0),
+                );
+            }
             let (ax, ay, bx2, by2, r) = HANDLE;
             glyph = glyph.max((r - seg_dist(vx, vy, ax, ay, bx2, by2) + 0.3).clamp(0.0, 1.0));
             let glyph = glyph * badge;
             let px_a = (y / SS) * SIDE + (x / SS);
             accum[px_a][3] += badge;
-            accum[px_a][0] += white[0] * glyph + violet[0] * (badge - glyph);
-            accum[px_a][1] += white[1] * glyph + violet[1] * (badge - glyph);
-            accum[px_a][2] += white[2] * glyph + violet[2] * (badge - glyph);
+            accum[px_a][0] += white[0] * glyph + navy[0] * (badge - glyph);
+            accum[px_a][1] += white[1] * glyph + navy[1] * (badge - glyph);
+            accum[px_a][2] += white[2] * glyph + navy[2] * (badge - glyph);
         }
     }
     for (i, px) in accum.iter().enumerate() {
