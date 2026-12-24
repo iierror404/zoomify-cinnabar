@@ -274,7 +274,8 @@ fn write_icon_zoom(out: &str) -> Result<()> {
     const N: usize = SIDE * SS;
     // Badge: nearly full-bleed rounded square.
     let (bx, by, bs, br) = (4.0f64, 4.0f64, 248.0f64, 52.0f64);
-    // Glyph in 24-unit view-box space, mapped to pixels (scale 8, offset 32).
+    // Glyph in 24-unit view-box space, mapped to pixels (scale 10, offset 8),
+    // filling nearly the whole badge.
     // Lens ring centered (9.0, 9.0): outer r 6.8, inner r 5.2.
     const LENS: (f64, f64, f64, f64) = (9.0, 9.0, 6.8, 5.2);
     // Plus inside the lens: two capsules through the center, half-length 3.4.
@@ -312,8 +313,8 @@ fn write_icon_zoom(out: &str) -> Result<()> {
             let d = ox.hypot(oy) + qx.max(qy).min(0.0) - br;
             let badge = (0.5 - d).clamp(0.0, 1.0);
             // Glyph coverage in view-box space.
-            let vx = (px - 32.0) / 8.0;
-            let vy = (py - 32.0) / 8.0;
+            let vx = (px - 8.0) / 10.0;
+            let vy = (py - 8.0) / 10.0;
             let (cx, cy, ro, ri) = LENS;
             let dist = (vx - cx).hypot(vy - cy);
             let outer = (ro - dist + 0.3).clamp(0.0, 1.0);
