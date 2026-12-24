@@ -135,8 +135,8 @@ fn write_icon(out: &str) -> Result<()> {
         for x in 0..N {
             let px = (x as f64 + 0.5) / SS as f64;
             let py = (y as f64 + 0.5) / SS as f64;
-            let qx = (px - bx).abs() - (bs / 2.0 - br);
-            let qy = (py - by - bs / 2.0).abs() - (bs / 2.0 - br);
+            let qx = (px - (bx + bs / 2.0)).abs() - (bs / 2.0 - br);
+            let qy = (py - (by + bs / 2.0)).abs() - (bs / 2.0 - br);
             let ox = qx.max(0.0);
             let oy = qy.max(0.0);
             let d = ox.hypot(oy) + qx.max(qy).min(0.0) - br;
@@ -220,8 +220,8 @@ fn write_icon_arabic(out: &str) -> Result<()> {
         for x in 0..N {
             let px = (x as f64 + 0.5) / SS as f64;
             let py = (y as f64 + 0.5) / SS as f64;
-            let qx = (px - bx).abs() - (bs / 2.0 - br);
-            let qy = (py - by - bs / 2.0).abs() - (bs / 2.0 - br);
+            let qx = (px - (bx + bs / 2.0)).abs() - (bs / 2.0 - br);
+            let qy = (py - (by + bs / 2.0)).abs() - (bs / 2.0 - br);
             let ox = qx.max(0.0);
             let oy = qy.max(0.0);
             let d = ox.hypot(oy) + qx.max(qy).min(0.0) - br;
@@ -306,8 +306,8 @@ fn write_icon_zoom(out: &str) -> Result<()> {
         for x in 0..N {
             let px = (x as f64 + 0.5) / SS as f64;
             let py = (y as f64 + 0.5) / SS as f64;
-            let qx = (px - bx).abs() - (bs / 2.0 - br);
-            let qy = (py - by - bs / 2.0).abs() - (bs / 2.0 - br);
+            let qx = (px - (bx + bs / 2.0)).abs() - (bs / 2.0 - br);
+            let qy = (py - (by + bs / 2.0)).abs() - (bs / 2.0 - br);
             let ox = qx.max(0.0);
             let oy = qy.max(0.0);
             let d = ox.hypot(oy) + qx.max(qy).min(0.0) - br;
