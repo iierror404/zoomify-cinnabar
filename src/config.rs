@@ -32,9 +32,25 @@ impl Default for Config {
     }
 }
 
-/// The camera FOV scale for the configured zoom percent.
-pub(crate) fn fov_scale(config: &Config) -> f32 {
-    (config.zoom / ZOOM_MAX).clamp(mod_api::MIN_VIEW_FOV_SCALE, 1.0)
+/// The camera FOV scale for one zoom percent.
+pub(crate) fn scale_for(percent: f32) -> f32 {
+    (percent / ZOOM_MAX).clamp(mod_api::MIN_VIEW_FOV_SCALE, 1.0)
+}
+
+/// How fast the smoothed zoom percent chases its target, per second.
+pub(crate) const ZOOM_SPEED: f32 = 12.0;
+/// Snap distance below which the smoothed percent lands exactly on target.
+pub(crate) const ZOOM_SNAP: f32 = 0.05;
+
+/// Advances the smoothed zoom percent toward `target` by `dt` seconds.
+pub(crate) fn zoom_step(current: f32, target: f32, dt: f32) -> f32 {
+    let k = 1.0 - (-dt.max(0.0) * ZOOM_SPEED).exp();
+    let next = current + (target - current) * k;
+    if (target - next).abs() <= ZOOM_SNAP {
+        target
+    } else {
+        next
+    }
 }
 
 /// Stores a captured physical key name; empty or invalid names clear the binding.

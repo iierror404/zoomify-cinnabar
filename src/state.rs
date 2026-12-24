@@ -23,6 +23,8 @@ pub(crate) struct Capture {
 pub(crate) struct State {
     pub(crate) config: Config,
     pub(crate) capture: Option<Capture>,
+    /// Smoothed zoom percent currently applied to the camera; 100 is unzoomed.
+    pub(crate) zoom_current: f32,
     /// Whether the zoom-level HUD surface is currently posted.
     pub(crate) zoom_shown: bool,
     /// Last zoom percent drawn on the HUD surface.
@@ -42,6 +44,7 @@ impl State {
         Self {
             config,
             capture: None,
+            zoom_current: crate::config::ZOOM_MAX,
             zoom_shown: false,
             zoom_shown_percent: -1,
             panel_stale: false,

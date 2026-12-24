@@ -79,6 +79,7 @@ fn frame() {
                         state.config = Config::default();
                         normalize(&mut state.config);
                         state.capture = None;
+                        state.zoom_current = ZOOM_MAX;
                         state.zoom_shown = false;
                         state.zoom_shown_percent = -1;
                         clear_zoom_surface();
@@ -138,8 +139,9 @@ fn frame() {
                 refresh = true;
             }
 
-            // Hold-key zoom: while the zoom key is held during focused gameplay the
-            // camera FOV scale narrows; releasing restores the player's own view.
+            // Hold-key zoom: the smoothed percent chases the configured level
+            // while the key is held and glides back to 100 on release, so both
+            // zoom-in and zoom-out animate instead of snapping.
             let zoom_active = state.config.enabled
                 && controls.gameplay
                 && !state.config.zoom_key.is_empty()
@@ -147,11 +149,20 @@ fn frame() {
                     .keys_held
                     .iter()
                     .any(|key| key == &state.config.zoom_key);
+            let target = if zoom_active {
+                state.config.zoom
+            } else {
+                ZOOM_MAX
+            };
+            state.zoom_current = zoom_step(state.zoom_current, target, controls.seconds);
+            let engaged = zoom_active || state.zoom_current < ZOOM_MAX - ZOOM_SNAP;
+
+            if engaged && controls.gameplay {
+                let scale = scale_for(state.zoom_current);
+                let _ = camera::set_view_scale(scale, scale);
+            }
 
             if zoom_active {
-                let scale = fov_scale(&state.config);
-                let _ = camera::set_view_scale(scale, scale);
-
                 // Scroll adjusts the zoom percent; the wheel claim below keeps the
                 // hotbar from switching while the zoom key is held.
                 if let Ok(scroll) = input::read_scroll() {
@@ -165,8 +176,10 @@ fn frame() {
                         }
                     }
                 }
+            }
 
-                let percent = state.config.zoom.round() as i32;
+            if engaged && controls.gameplay {
+                let percent = state.zoom_current.round() as i32;
                 if !state.zoom_shown || percent != state.zoom_shown_percent {
                     state.zoom_shown = true;
                     state.zoom_shown_percent = percent;

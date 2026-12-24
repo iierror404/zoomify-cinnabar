@@ -5,15 +5,10 @@ use super::panel::panel_json;
 
 #[test]
 fn zoom_maps_to_fov_scale() {
-    let mut config = Config::default();
-    config.zoom = 100.0;
-    assert_eq!(fov_scale(&config), 1.0);
-    config.zoom = 50.0;
-    assert_eq!(fov_scale(&config), 0.5);
-    config.zoom = 10.0;
-    assert_eq!(fov_scale(&config), mod_api::MIN_VIEW_FOV_SCALE);
-    config.zoom = 1.0;
-    assert_eq!(fov_scale(&config), mod_api::MIN_VIEW_FOV_SCALE);
+    assert_eq!(scale_for(100.0), 1.0);
+    assert_eq!(scale_for(50.0), 0.5);
+    assert_eq!(scale_for(10.0), mod_api::MIN_VIEW_FOV_SCALE);
+    assert_eq!(scale_for(1.0), mod_api::MIN_VIEW_FOV_SCALE);
 }
 
 #[test]
@@ -53,6 +48,21 @@ fn settings_round_trip() {
     assert_eq!(loaded.zoom, 33.0);
     assert_eq!(loaded.zoom_key, "KeyN");
     assert_eq!(loaded.open_key, config.open_key);
+}
+
+#[test]
+fn zoom_step_converges_and_snaps() {
+    // Approaches the target without overshooting and lands exactly on it.
+    let mut current = ZOOM_MAX;
+    for _ in 0..120 {
+        current = zoom_step(current, 50.0, 1.0 / 60.0);
+    }
+    assert_eq!(current, 50.0);
+    // A single frame step stays finite, monotone and short of the target.
+    let step = zoom_step(100.0, 50.0, 1.0 / 60.0);
+    assert!(step > 50.0 && step < 100.0);
+    // Zero dt changes nothing.
+    assert_eq!(zoom_step(80.0, 50.0, 0.0), 80.0);
 }
 
 #[test]
