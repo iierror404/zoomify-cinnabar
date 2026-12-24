@@ -1,6 +1,7 @@
 //! Config normalization, zoom scaling and settings round-trip checks.
 
 use super::config::*;
+use super::panel::panel_json;
 
 #[test]
 fn zoom_maps_to_fov_scale() {
@@ -52,4 +53,12 @@ fn settings_round_trip() {
     assert_eq!(loaded.zoom, 33.0);
     assert_eq!(loaded.zoom_key, "KeyN");
     assert_eq!(loaded.open_key, config.open_key);
+}
+
+#[test]
+fn panel_json_validates() {
+    let json = panel_json(&Config::default());
+    let panel: ui::mod_panel::Panel =
+        serde_json::from_str(&json).expect("panel JSON parses");
+    panel.validate().expect("panel validates");
 }

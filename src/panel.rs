@@ -264,7 +264,7 @@ pub(crate) fn panel_document() -> String {
     let mut controls = vec![
         serde_json::json!({"card":rounded([PANEL_WIDTH as f64, PANEL_HEIGHT as f64], [0.0, 0.0], 8.0, COLOR_PANEL)}),
         serde_json::json!({"title":static_label(PANEL_TITLE, [220.0, 18.0], [(PANEL_WIDTH as f64 - 220.0) * 0.5, 9.0], COLOR_TITLE, 1.0)}),
-        close_node(),
+        serde_json::json!({"close":close_node()}),
     ];
     for (index, row) in ROWS.iter().enumerate() {
         controls.push(serde_json::json!({format!("row_{index}"):row_node(index, ROW_Y0 + index as f64 * ROW_PITCH, row)}));
