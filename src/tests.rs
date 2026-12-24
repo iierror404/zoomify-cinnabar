@@ -1,0 +1,55 @@
+//! Config normalization, zoom scaling and settings round-trip checks.
+
+use super::config::*;
+
+#[test]
+fn zoom_maps_to_fov_scale() {
+    let mut config = Config::default();
+    config.zoom = 100.0;
+    assert_eq!(fov_scale(&config), 1.0);
+    config.zoom = 50.0;
+    assert_eq!(fov_scale(&config), 0.5);
+    config.zoom = 10.0;
+    assert_eq!(fov_scale(&config), mod_api::MIN_VIEW_FOV_SCALE);
+    config.zoom = 1.0;
+    assert_eq!(fov_scale(&config), mod_api::MIN_VIEW_FOV_SCALE);
+}
+
+#[test]
+fn normalize_clamps_zoom_and_keys() {
+    let mut config = Config {
+        enabled: true,
+        zoom: 250.0,
+        zoom_key: "not a key!".to_owned(),
+        open_key: "KeyJ".to_owned(),
+    };
+    normalize(&mut config);
+    assert_eq!(config.zoom, ZOOM_MAX);
+    assert!(config.zoom_key.is_empty());
+    assert_eq!(config.open_key, "KeyJ");
+}
+
+#[test]
+fn set_key_assigns_and_clears() {
+    let mut config = Config::default();
+    set_key(&mut config, "KeyV".to_owned(), true);
+    assert_eq!(config.zoom_key, "KeyV");
+    set_key(&mut config, "none".to_owned(), true);
+    assert!(config.zoom_key.is_empty());
+    set_key(&mut config, "KeyB".to_owned(), false);
+    assert_eq!(config.open_key, "KeyB");
+}
+
+#[test]
+fn settings_round_trip() {
+    let mut config = Config::default();
+    config.zoom = 33.0;
+    config.zoom_key = "KeyN".to_owned();
+    let json = settings_json(&config);
+    let mut loaded = Config::default();
+    apply_settings(&mut loaded, &json);
+    normalize(&mut loaded);
+    assert_eq!(loaded.zoom, 33.0);
+    assert_eq!(loaded.zoom_key, "KeyN");
+    assert_eq!(loaded.open_key, config.open_key);
+}
