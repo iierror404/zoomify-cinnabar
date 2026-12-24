@@ -64,6 +64,3 @@ pack-tool/   component packer (grants + metadata + icon embedding)
 - Zoom is hold-to-activate only; there is no toggle mode.
 - Scroll adjusts the stored zoom level, which persists across sessions.
 
-## License
-
-Same as Cinnabar.
