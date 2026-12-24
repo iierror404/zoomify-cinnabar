@@ -274,17 +274,19 @@ fn write_icon_zoom(out: &str) -> Result<()> {
     const N: usize = SIDE * SS;
     // Badge: nearly full-bleed rounded square.
     let (bx, by, bs, br) = (4.0f64, 4.0f64, 248.0f64, 52.0f64);
-    // Glyph in 24-unit view-box space, mapped to pixels (scale 10, offset 8),
-    // filling nearly the whole badge.
-    // Lens ring centered (9.0, 9.0): outer r 6.8, inner r 5.2.
-    const LENS: (f64, f64, f64, f64) = (9.0, 9.0, 6.8, 5.2);
-    // Plus inside the lens: two capsules through the center, half-length 3.4.
+    // Glyph in 24-unit view-box space, mapped to pixels (scale 10, offset 14),
+    // filling nearly the whole badge. One uniform 2.2-unit stroke throughout —
+    // thick enough to survive 16px thumbnails: ring stroke = outer r - inner r,
+    // handle and plus capsules at r 1.1.
+    // Lens ring centered (9.0, 9.0): outer r 6.8, inner r 4.6.
+    const LENS: (f64, f64, f64, f64) = (9.0, 9.0, 6.8, 4.6);
+    // Plus inside the lens: two capsules through the center, half-length 2.5.
     const PLUS: [(f64, f64, f64, f64, f64); 2] = [
-        (5.6, 9.0, 12.4, 9.0, 0.75),
-        (9.0, 5.6, 9.0, 12.4, 0.75),
+        (6.5, 9.0, 11.5, 9.0, 1.1),
+        (9.0, 6.5, 9.0, 11.5, 1.1),
     ];
-    // Handle capsule from (12.9, 12.9) to (19.4, 19.4), radius 1.8.
-    const HANDLE: (f64, f64, f64, f64, f64) = (12.9, 12.9, 19.4, 19.4, 1.8);
+    // Handle capsule from (12.7, 12.7) to (19.5, 19.5), radius 1.1.
+    const HANDLE: (f64, f64, f64, f64, f64) = (12.7, 12.7, 19.5, 19.5, 1.1);
     fn seg_dist(px: f64, py: f64, ax: f64, ay: f64, bx: f64, by: f64) -> f64 {
         let dx = bx - ax;
         let dy = by - ay;
@@ -313,8 +315,8 @@ fn write_icon_zoom(out: &str) -> Result<()> {
             let d = ox.hypot(oy) + qx.max(qy).min(0.0) - br;
             let badge = (0.5 - d).clamp(0.0, 1.0);
             // Glyph coverage in view-box space.
-            let vx = (px - 8.0) / 10.0;
-            let vy = (py - 8.0) / 10.0;
+            let vx = (px - 14.0) / 10.0;
+            let vy = (py - 14.0) / 10.0;
             let (cx, cy, ro, ri) = LENS;
             let dist = (vx - cx).hypot(vy - cy);
             let outer = (ro - dist + 0.3).clamp(0.0, 1.0);
